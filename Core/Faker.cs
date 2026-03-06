@@ -8,9 +8,15 @@ namespace Core
         private readonly ComplexObjectGenerator _complexObjectGenerator;
 
         private readonly Stack<Type> _typeStack = new();
+        private readonly FakerConfig _config;
 
-        public Faker()
+        public Faker() : this(new FakerConfig()) 
+        { 
+        }
+        
+        public Faker(FakerConfig config)
         {
+            _config = config;
             _complexObjectGenerator = new ComplexObjectGenerator();
             _generators = new List<IValueGenerator>
             {
@@ -39,17 +45,24 @@ namespace Core
 
             _typeStack.Push(t);
 
-            var context = new GeneratorContext(this);
-
-            foreach (var generator in _generators)
+            try
             {
-                if (generator.CanGenerate(t))
-                {
-                    return generator.Generate(t, context);
-                }
-            }
+                var context = new GeneratorContext(this, _config);
 
-            return _complexObjectGenerator.Generate(t, context);
+                foreach (var generator in _generators)
+                {
+                    if (generator.CanGenerate(t))
+                    {
+                        return generator.Generate(t, context);
+                    }
+                }
+
+                return _complexObjectGenerator.Generate(t, context);
+            }
+            finally
+            {
+                _typeStack.Pop();
+            }
         }
     }
 }

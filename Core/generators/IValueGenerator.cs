@@ -3,9 +3,12 @@
     public class GeneratorContext
     {
         public IFaker Faker { get; }
-        public GeneratorContext(IFaker faker)
+        public FakerConfig Config { get; }
+
+        public GeneratorContext(IFaker faker, FakerConfig config)
         {
             Faker = faker;
+            Config = config;
         }
     }
 

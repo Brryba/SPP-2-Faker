@@ -5,9 +5,10 @@ namespace Core.Generators
     public class ComplexObjectGenerator : IValueGenerator
     {
         public object Generate(Type typeToGenerate, GeneratorContext context)
-        { 
-            var constructors = typeToGenerate.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                                             .OrderByDescending(c => c.GetParameters().Length);
+        {
+            var constructors = typeToGenerate
+                .GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .OrderByDescending(c => c.GetParameters().Length);
 
             object createdObject = null;
             var usedParameterNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -22,12 +23,23 @@ namespace Core.Generators
 
                     for (int i = 0; i < parameters.Length; i++)
                     {
-                        parameterValues[i] = context.Faker.Create(parameters[i].ParameterType);
-                        usedParameterNames.Add(parameters[i].Name);
+                        var param = parameters[i];
+                        var customGenerator = context.Config?.GetGenerator(typeToGenerate, param.Name);
+
+                        if (customGenerator != null)
+                        {
+                            parameterValues[i] = customGenerator.Generate(param.ParameterType, context);
+                        }
+                        else
+                        {
+                            parameterValues[i] = context.Faker.Create(param.ParameterType);
+                        }
+
+                        usedParameterNames.Add(param.Name);
                     }
 
                     createdObject = constructor.Invoke(parameterValues);
-                    break; 
+                    break;
                 }
                 catch
                 {
@@ -51,13 +63,19 @@ namespace Core.Generators
         private void PopulateFieldsAndProperties(object obj, Type type, HashSet<string> usedParameterNames, GeneratorContext context)
         {
             var properties = type.GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                                 .Where(p => p.CanWrite && p.SetMethod != null && p.SetMethod.IsPublic);
+                .Where(p => p.CanWrite && p.SetMethod != null && p.SetMethod.IsPublic)
+                .Where(p => p.GetIndexParameters().Length == 0);
 
             foreach (var prop in properties)
             {
                 if (!usedParameterNames.Contains(prop.Name))
                 {
-                    var value = context.Faker.Create(prop.PropertyType);
+                    var customGenerator = context.Config?.GetGenerator(type, prop.Name);
+            
+                    var value = customGenerator != null 
+                        ? customGenerator.Generate(prop.PropertyType, context) 
+                        : context.Faker.Create(prop.PropertyType);
+                
                     prop.SetValue(obj, value);
                 }
             }
@@ -68,12 +86,17 @@ namespace Core.Generators
             {
                 if (!usedParameterNames.Contains(field.Name))
                 {
-                    var value = context.Faker.Create(field.FieldType);
+                    var customGenerator = context.Config?.GetGenerator(type, field.Name);
+            
+                    var value = customGenerator != null 
+                        ? customGenerator.Generate(field.FieldType, context) 
+                        : context.Faker.Create(field.FieldType);
+                
                     field.SetValue(obj, value);
                 }
             }
         }
-        
+
         public bool CanGenerate(Type type) => !type.IsAbstract && !type.IsInterface;
     }
 }
