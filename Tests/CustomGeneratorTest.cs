@@ -24,7 +24,7 @@ namespace Tests
         {
             var config = new FakerConfig();
             config.Add<Person, string>(p => p.Name, new CityGenerator());
-            var faker = new Core.Faker(config);
+            var faker = new Faker(config);
 
             var person = faker.Create<Person>();
 
