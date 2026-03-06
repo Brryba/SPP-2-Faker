@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Faker.Tests.TestModels
+﻿namespace Tests.TestModels
 {
     public class User
     {

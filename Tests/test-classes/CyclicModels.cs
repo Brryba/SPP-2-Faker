@@ -1,4 +1,4 @@
-﻿namespace Faker.Tests.TestModels
+﻿namespace Tests.TestModels
 {
     public class A
     {

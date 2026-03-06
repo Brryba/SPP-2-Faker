@@ -1,8 +1,8 @@
 ﻿using NUnit.Framework;
 using Core;
-using Faker.Tests.TestModels;
+using Tests.TestModels;
 
-namespace Faker.Tests
+namespace Tests
 {
     [TestFixture]
     public class ComplexTypesTests

@@ -1,6 +1,6 @@
 ﻿using NUnit.Framework;
 using Core;
-using Faker.Tests.TestModels;
+using Tests.TestModels;
 
 namespace Tests
 {
