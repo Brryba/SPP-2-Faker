@@ -7,21 +7,22 @@ namespace Core
         private readonly List<IValueGenerator> _generators;
         private readonly ComplexObjectGenerator _complexObjectGenerator;
 
+        private readonly Stack<Type> _typeStack = new();
+
         public Faker()
         {
             _complexObjectGenerator = new ComplexObjectGenerator();
-
             _generators = new List<IValueGenerator>
             {
                 new IntGenerator(),
                 new StringGenerator(),
                 new BoolGenerator(),
-                new DoubleGenerator(),
-                new FloatGenerator(),
-                new ShortGenerator(),
-                new LongGenerator(),
                 new ByteGenerator(),
                 new CharGenerator(),
+                new DoubleGenerator(),
+                new FloatGenerator(),
+                new LongGenerator(),
+                new ShortGenerator(),
                 new DateTimeGenerator(),
                 new ListGenerator()
             };
@@ -31,6 +32,13 @@ namespace Core
 
         public object Create(Type t)
         {
+            if (_typeStack.Contains(t))
+            {
+                return t.IsValueType ? Activator.CreateInstance(t) : null;
+            }
+
+            _typeStack.Push(t);
+
             var context = new GeneratorContext(this);
 
             foreach (var generator in _generators)
