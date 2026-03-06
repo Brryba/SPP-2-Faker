@@ -4,11 +4,15 @@ namespace Core
 {
     public class Faker : IFaker
     {
-        private readonly Dictionary<Type, IValueGenerator> _generators;
+        private readonly Dictionary<Type, IValueGenerator> _primitiveGenerators;
+        
+        private readonly ComplexObjectGenerator _complexObjectGenerator;
 
         public Faker()
         {
-            _generators = new Dictionary<Type, IValueGenerator>
+            _complexObjectGenerator = new ComplexObjectGenerator();
+
+            _primitiveGenerators = new Dictionary<Type, IValueGenerator>
             {
                 { typeof(int), new IntGenerator() },
                 { typeof(string), new StringGenerator() },
@@ -23,20 +27,18 @@ namespace Core
             };
         }
 
-        public T Create<T>()
-        {
-            return (T)Create(typeof(T));
-        }
+        public T Create<T>() => (T)Create(typeof(T));
 
         public object Create(Type t)
         {
-            if (_generators.TryGetValue(t, out var generator))
+            var context = new GeneratorContext(this);
+
+            if (_primitiveGenerators.TryGetValue(t, out var generator))
             {
-                var context = new GeneratorContext(this);
                 return generator.Generate(t, context);
             }
 
-            return t.IsValueType ? Activator.CreateInstance(t) : null;
+            return _complexObjectGenerator.Generate(t, context);
         }
     }
 }
