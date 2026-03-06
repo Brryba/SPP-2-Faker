@@ -35,11 +35,14 @@ namespace Tests
         }
 
         [Test]
-        public void Create_UnsupportedType_ReturnsDefault()
+        public void Create_Double_ReturnsDifferentRandomValues()
         {
-            var d = _faker.Create<double>(); 
+            var value1 = _faker.Create<double>();
+            var value2 = _faker.Create<double>();
 
-            Assert.That(d, Is.EqualTo(0.0));
+            Assert.That(value1, Is.TypeOf<double>());
+            Assert.That(value2, Is.TypeOf<double>());
+            Assert.That(value1, Is.Not.EqualTo(value2)); 
         }
     }
 }

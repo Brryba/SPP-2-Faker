@@ -1,5 +1,4 @@
 ﻿using Core.Generators;
-using Faker.Core.Generators;
 
 namespace Core
 {
@@ -12,7 +11,14 @@ namespace Core
             _generators = new Dictionary<Type, IValueGenerator>
             {
                 { typeof(int), new IntGenerator() },
-                { typeof(string), new StringGenerator() }
+                { typeof(string), new StringGenerator() },
+                { typeof(bool), new BoolGenerator() },
+                { typeof(byte), new ByteGenerator() },
+                { typeof(char), new CharGenerator() },
+                { typeof(double), new DoubleGenerator() },
+                { typeof(float), new FloatGenerator() },
+                { typeof(long), new LongGenerator() },
+                { typeof(short), new ShortGenerator() }
             };
         }
 

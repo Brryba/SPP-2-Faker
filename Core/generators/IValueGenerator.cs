@@ -1,6 +1,4 @@
-﻿using Faker.Core;
-
-namespace Core.Generators
+﻿namespace Core.Generators
 {
     public class GeneratorContext
     {
