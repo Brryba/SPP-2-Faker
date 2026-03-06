@@ -8,5 +8,6 @@
             return DateTime.Today.AddDays(-RandomProvider.Rnd.Next(range))
                 .AddSeconds(RandomProvider.Rnd.Next(86400));
         }
+        public bool CanGenerate(Type type) => type == typeof(DateTime);
     }
 }

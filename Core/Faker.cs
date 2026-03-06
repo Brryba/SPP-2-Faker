@@ -4,26 +4,26 @@ namespace Core
 {
     public class Faker : IFaker
     {
-        private readonly Dictionary<Type, IValueGenerator> _primitiveGenerators;
-        
+        private readonly List<IValueGenerator> _generators;
         private readonly ComplexObjectGenerator _complexObjectGenerator;
 
         public Faker()
         {
             _complexObjectGenerator = new ComplexObjectGenerator();
 
-            _primitiveGenerators = new Dictionary<Type, IValueGenerator>
+            _generators = new List<IValueGenerator>
             {
-                { typeof(int), new IntGenerator() },
-                { typeof(string), new StringGenerator() },
-                { typeof(bool), new BoolGenerator() },
-                { typeof(byte), new ByteGenerator() },
-                { typeof(char), new CharGenerator() },
-                { typeof(double), new DoubleGenerator() },
-                { typeof(float), new FloatGenerator() },
-                { typeof(long), new LongGenerator() },
-                { typeof(short), new ShortGenerator() },
-                { typeof(DateTime), new DateTimeGenerator() }
+                new IntGenerator(),
+                new StringGenerator(),
+                new BoolGenerator(),
+                new DoubleGenerator(),
+                new FloatGenerator(),
+                new ShortGenerator(),
+                new LongGenerator(),
+                new ByteGenerator(),
+                new CharGenerator(),
+                new DateTimeGenerator(),
+                new ListGenerator()
             };
         }
 
@@ -33,9 +33,12 @@ namespace Core
         {
             var context = new GeneratorContext(this);
 
-            if (_primitiveGenerators.TryGetValue(t, out var generator))
+            foreach (var generator in _generators)
             {
-                return generator.Generate(t, context);
+                if (generator.CanGenerate(t))
+                {
+                    return generator.Generate(t, context);
+                }
             }
 
             return _complexObjectGenerator.Generate(t, context);

@@ -73,5 +73,7 @@ namespace Core.Generators
                 }
             }
         }
+        
+        public bool CanGenerate(Type type) => !type.IsAbstract && !type.IsInterface;
     }
 }
