@@ -18,7 +18,8 @@ namespace Core
                 { typeof(double), new DoubleGenerator() },
                 { typeof(float), new FloatGenerator() },
                 { typeof(long), new LongGenerator() },
-                { typeof(short), new ShortGenerator() }
+                { typeof(short), new ShortGenerator() },
+                { typeof(DateTime), new DateTimeGenerator() }
             };
         }
 

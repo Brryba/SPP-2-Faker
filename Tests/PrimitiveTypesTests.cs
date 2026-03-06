@@ -44,5 +44,15 @@ namespace Tests
             Assert.That(value2, Is.TypeOf<double>());
             Assert.That(value1, Is.Not.EqualTo(value2)); 
         }
+        
+        [Test]
+        public void Create_DateTime_ReturnsValidDate()
+        {
+            var date = _faker.Create<DateTime>();
+            
+            Assert.That(date, Is.TypeOf<DateTime>());
+            Assert.That(date, Is.Not.EqualTo(default(DateTime)));
+            Assert.That(date, Is.LessThanOrEqualTo(DateTime.Now));
+        }
     }
 }
